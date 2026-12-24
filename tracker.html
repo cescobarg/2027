@@ -1,0 +1,2444 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>2027 streak tracker</title>
+        <meta
+            name="claude:search"
+            content="A habit tracker for a weekly routine of gym, study, language, dance and walking. Tap sessions as you finish them and review progress by day, week, month, quarter, semester or year, with streaks, heatmaps, charts, badges, daily notes and milestones."
+        />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Anton&family=Figtree:wght@400;600;700&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            @property --p {
+                syntax: "<number>";
+                inherits: false;
+                initial-value: 0;
+            }
+            :root {
+                --bg: #120a24;
+                --card: #1e1238;
+                --ink: #fff3fb;
+                --mute: #b3a1d1;
+                --line: #362457;
+                --a: #ff3d9a;
+                --b: #ffb52e;
+                --d: Anton, Impact, sans-serif;
+                color-scheme: dark;
+            }
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: 0;
+                background: var(--bg);
+                color: var(--ink);
+                font:
+                    15px/1.4 Figtree,
+                    system-ui,
+                    sans-serif;
+                padding: 14px;
+            }
+            main {
+                max-width: 680px;
+                margin: auto;
+                display: grid;
+                gap: 12px;
+                grid-template-columns: minmax(0, 1fr);
+            }
+            h1,
+            h2 {
+                font-family: var(--d);
+                font-weight: 400;
+                letter-spacing: 0.04em;
+                text-transform: uppercase;
+                margin: 0;
+            }
+            h1 {
+                font-size: 19px;
+            }
+            h2 {
+                font-size: 17px;
+            }
+            section {
+                background: var(--card);
+                border-radius: 18px;
+                padding: 16px;
+                box-shadow: 0 1px 3px #0001;
+            }
+            button {
+                font: inherit;
+                color: inherit;
+                cursor: pointer;
+                background: none;
+                border: 0;
+                padding: 0;
+            }
+            button:focus-visible {
+                outline: 3px solid var(--b);
+                outline-offset: 2px;
+            }
+            button:disabled {
+                cursor: default;
+            }
+            .hero {
+                display: grid;
+                grid-template-columns: auto minmax(0, 1fr);
+                grid-template-areas: "ring lvl" "stats stats" "meta meta";
+                gap: 16px 18px;
+                align-items: center;
+            }
+            .ring {
+                grid-area: ring;
+                width: 92px;
+                height: 92px;
+                border-radius: 50%;
+                display: grid;
+                place-items: center;
+                background: conic-gradient(
+                    var(--a) calc(var(--p) * 1%),
+                    var(--line) 0
+                );
+                transition: --p 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            .ring > div {
+                width: 82px;
+                height: 82px;
+                border-radius: 50%;
+                background: var(--card);
+                display: grid;
+                place-content: center;
+                text-align: center;
+            }
+            .ring b {
+                font: 400 24px/1 var(--d);
+            }
+            .ring small {
+                margin-top: 3px;
+                font-size: 11px;
+                color: var(--mute);
+            }
+            .lvl {
+                grid-area: lvl;
+                min-width: 0;
+            }
+            .lvt {
+                display: flex;
+                align-items: baseline;
+                gap: 10px;
+            }
+            .lvt h1 {
+                font-size: 24px;
+            }
+            .who {
+                margin: 0 0 4px;
+                font-size: 13px;
+                font-weight: 700;
+                letter-spacing: 0.06em;
+                color: var(--mute);
+            }
+            .lvt span {
+                font-size: 12px;
+                font-weight: 700;
+                letter-spacing: 0.1em;
+                text-transform: uppercase;
+                color: var(--b);
+            }
+            .xp {
+                height: 4px;
+                border-radius: 2px;
+                background: var(--line);
+                overflow: hidden;
+                margin-top: 12px;
+            }
+            .xp u {
+                display: block;
+                height: 100%;
+                background: var(--b);
+                transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            .xpt {
+                display: flex;
+                justify-content: space-between;
+                gap: 8px;
+                margin: 7px 0 0;
+                font-size: 12.5px;
+                color: var(--mute);
+                font-variant-numeric: tabular-nums;
+            }
+            .stats {
+                grid-area: stats;
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                border-top: 1px solid var(--line);
+                padding-top: 14px;
+            }
+            .stats div + div {
+                border-left: 1px solid var(--line);
+                padding-left: 14px;
+            }
+            .stats b {
+                display: block;
+                font:
+                    600 26px/1.1 Figtree,
+                    system-ui,
+                    sans-serif;
+                font-variant-numeric: tabular-nums;
+            }
+            .stats small {
+                font-size: 12px;
+                color: var(--mute);
+            }
+            .meta {
+                grid-area: meta;
+                margin: 0;
+                font-size: 12.5px;
+                color: var(--mute);
+            }
+            #cd::before {
+                content: " · ";
+            }
+            .tabs {
+                display: grid;
+                grid-template-columns: repeat(5, 1fr);
+                gap: 4px;
+                background: var(--card);
+                border-radius: 14px;
+                padding: 4px;
+            }
+            .tabs button {
+                padding: 9px 0;
+                border-radius: 10px;
+                font-weight: 600;
+                font-size: 13px;
+                color: var(--mute);
+                transition:
+                    background 0.25s,
+                    color 0.25s;
+            }
+            .tabs [aria-pressed="true"] {
+                background: var(--a);
+                color: #fff;
+            }
+            .nav {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+            .nav button {
+                width: 38px;
+                height: 38px;
+                border-radius: 12px;
+                background: var(--card);
+                font-size: 20px;
+            }
+            .nav > div {
+                text-align: center;
+            }
+            .nav .jump {
+                width: auto;
+                height: auto;
+                background: none;
+                font-size: 13px;
+                font-weight: 600;
+                color: var(--b);
+                margin-top: 2px;
+            }
+            .task {
+                display: flex;
+                gap: 14px;
+                align-items: center;
+                width: 100%;
+                text-align: left;
+                padding: 13px 2px;
+                border-top: 1px solid var(--line);
+            }
+            h2 + .prog + .task,
+            h2 + .task {
+                margin-top: 10px;
+            }
+            .task:disabled {
+                opacity: 0.5;
+            }
+            .task span {
+                flex: 1;
+                min-width: 0;
+                font-weight: 600;
+            }
+            .task small {
+                display: block;
+                margin-top: 2px;
+                font-weight: 400;
+                font-size: 12.5px;
+                color: var(--mute);
+            }
+            .task em {
+                font-style: normal;
+                color: var(--mute);
+                font-size: 12.5px;
+                font-variant-numeric: tabular-nums;
+                white-space: nowrap;
+            }
+            .pr {
+                width: 34px;
+                height: 34px;
+                flex: none;
+                overflow: visible;
+            }
+            .pr circle {
+                fill: none;
+                stroke-width: 2.5;
+            }
+            .pr .trk {
+                stroke: var(--line);
+                transition: stroke 0.2s;
+            }
+            .pr .val {
+                stroke: var(--c);
+                transition: stroke-dashoffset 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            .task:hover:not(:disabled) .trk {
+                stroke: color-mix(in srgb, var(--c) 35%, var(--line));
+            }
+            .pr .ck {
+                fill: none;
+                stroke: var(--c);
+                stroke-width: 2.5;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+                stroke-dasharray: 16;
+            }
+            .just .ck {
+                animation: draw 0.35s ease-out;
+            }
+            .prog {
+                margin: 4px 0 0;
+            }
+            .rlist {
+                display: grid;
+                grid-template-columns: repeat(
+                    auto-fill,
+                    minmax(min(100%, 340px), 1fr)
+                );
+                gap: 10px;
+                margin-top: 12px;
+            }
+            .rcard {
+                display: grid;
+                gap: 10px;
+                padding: 14px;
+                border-radius: 14px;
+                border: 1px solid var(--line);
+                border-left: 3px solid var(--c);
+                background: color-mix(in srgb, var(--c) 6%, var(--card));
+                transition: border-color 0.2s;
+            }
+            .rrow {
+                display: flex;
+                gap: 8px;
+                align-items: center;
+            }
+            .rcard input {
+                min-width: 0;
+                padding: 8px 10px;
+                font: inherit;
+                color: var(--ink);
+                background: var(--bg);
+                border: 1px solid var(--line);
+                border-radius: 10px;
+            }
+            .rcard input:focus {
+                outline: 2px solid var(--b);
+                border-color: transparent;
+            }
+            .ricon {
+                width: 46px;
+                text-align: center;
+            }
+            .rname {
+                flex: 1;
+                font-weight: 600;
+            }
+            .rcard input[type="color"] {
+                width: 38px;
+                height: 38px;
+                padding: 3px;
+                cursor: pointer;
+            }
+            .rdel {
+                width: 34px;
+                height: 34px;
+                border-radius: 10px;
+                color: var(--mute);
+                transition:
+                    color 0.2s,
+                    background 0.2s;
+            }
+            .rdel:hover {
+                color: #ff7a7a;
+                background: #ff7a7a1a;
+            }
+            .rdays {
+                display: grid;
+                grid-template-columns: repeat(7, 1fr);
+                gap: 4px;
+            }
+            .rday {
+                padding: 7px 0;
+                border-radius: 8px;
+                font-size: 12px;
+                font-weight: 700;
+                color: var(--mute);
+                box-shadow: inset 0 0 0 1px var(--line);
+                transition:
+                    background 0.2s,
+                    color 0.2s;
+            }
+            .rday[aria-pressed="true"] {
+                background: var(--c);
+                color: #fff;
+                box-shadow: none;
+            }
+            .rgrid {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 8px;
+            }
+            .rgrid label {
+                display: grid;
+                gap: 4px;
+                font-size: 11.5px;
+                color: var(--mute);
+            }
+            .radd {
+                width: 100%;
+                margin-top: 12px;
+                padding: 12px;
+                border-radius: 12px;
+                border: 1px dashed var(--line);
+                color: var(--mute);
+                font-weight: 600;
+                transition:
+                    color 0.2s,
+                    border-color 0.2s;
+            }
+            .radd:hover {
+                color: var(--ink);
+                border-color: var(--mute);
+            }
+            .rbar {
+                position: sticky;
+                bottom: 12px;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                margin-top: 14px;
+                padding: 10px 12px;
+                border-radius: 14px;
+                background: var(--bg);
+                border: 1px solid var(--line);
+            }
+            .rbar span {
+                flex: 1;
+            }
+            .rbar button {
+                padding: 9px 14px;
+                border-radius: 10px;
+                font-weight: 600;
+                box-shadow: inset 0 0 0 1px var(--line);
+            }
+            .rbar .rsave {
+                background: var(--a);
+                color: #fff;
+                box-shadow: none;
+            }
+            .rbar button:disabled {
+                opacity: 0.4;
+            }
+            @media (max-width: 420px) {
+                .pages button {
+                    font-size: 14px;
+                    letter-spacing: 0.02em;
+                }
+            }
+            .wk {
+                display: flex;
+                align-items: center;
+                gap: 5px;
+            }
+            .wk i {
+                width: 22px;
+                height: 8px;
+                border-radius: 4px;
+                background: var(--line);
+            }
+            .wk i.up {
+                background: none;
+                box-shadow: inset 0 0 0 1px var(--line);
+            }
+            .wk i.on {
+                background: var(--c);
+            }
+            .wk i.miss {
+                background: color-mix(in srgb, var(--c) 28%, var(--line));
+            }
+            .wk i.cur {
+                outline: 1px solid color-mix(in srgb, var(--c) 70%, transparent);
+                outline-offset: 2px;
+            }
+            .wk small {
+                min-width: 30px;
+                margin-left: 6px;
+                text-align: right;
+                font-size: 12px;
+                color: var(--mute);
+            }
+            .just .wk i.cur.on {
+                animation: segIn 0.35s ease-out;
+                transform-origin: left;
+            }
+            .tl {
+                font-weight: inherit;
+            }
+            #miles .task[aria-pressed="true"] .tl {
+                color: var(--mute);
+                background: linear-gradient(currentColor, currentColor) 0
+                    55%/100% 1.5px no-repeat;
+                transition: color 0.3s;
+            }
+            #miles .just .tl {
+                animation: strike 0.4s ease-out;
+            }
+            .pen {
+                color: #ff7a7a;
+            }
+            .grid {
+                display: grid;
+                grid-template-columns: auto repeat(7, minmax(0, 1fr));
+                gap: 5px;
+                align-items: center;
+                margin-top: 10px;
+                font-size: 13px;
+            }
+            .grid b {
+                text-align: center;
+                font-size: 12px;
+                color: var(--mute);
+            }
+            .grid b.pf {
+                color: #fff27a;
+            }
+            .cell {
+                height: 34px;
+                border-radius: 10px;
+                background: color-mix(in srgb, var(--c) 14%, transparent);
+                color: #fff;
+                font-weight: 700;
+                transition:
+                    transform 0.12s,
+                    background 0.25s;
+            }
+            .cell[aria-pressed="true"],
+            .cell.on {
+                background: var(--c);
+            }
+            .cell:disabled {
+                opacity: 0.45;
+            }
+            span.cell {
+                display: grid;
+                place-items: center;
+            }
+            .cell.miss {
+                opacity: 0.4;
+            }
+            .cell.up {
+                background: none;
+                box-shadow: inset 0 0 0 1px
+                    color-mix(in srgb, var(--c) 40%, transparent);
+            }
+            .legend {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 6px;
+                margin-top: 10px;
+            }
+            .lg {
+                width: 12px;
+                height: 12px;
+                border-radius: 4px;
+                background: var(--mute);
+                margin-left: 6px;
+            }
+            .lg:first-child {
+                margin-left: 0;
+            }
+            .lg.miss {
+                opacity: 0.4;
+            }
+            .lg.up {
+                background: none;
+                box-shadow: inset 0 0 0 1px var(--mute);
+            }
+            .cols s.up {
+                background: none;
+                border-top: 2px dashed var(--line);
+                border-radius: 0;
+            }
+            .cal span div {
+                text-align: center;
+            }
+            .cal span small {
+                display: block;
+                margin-top: 2px;
+                font-size: 10.5px;
+                font-weight: 500;
+                opacity: 0.75;
+            }
+            .cal {
+                display: grid;
+                grid-template-columns: repeat(7, 1fr);
+                gap: 5px;
+                margin-top: 10px;
+            }
+            .cal b {
+                text-align: center;
+                font-size: 12px;
+                color: var(--mute);
+            }
+            .cal button,
+            .cal span {
+                position: relative;
+                display: grid;
+                place-items: center;
+                aspect-ratio: 1;
+                border-radius: 10px;
+                background: var(--line);
+                font-size: 13px;
+                font-weight: 600;
+                transition: transform 0.12s;
+            }
+            .cal .has::after {
+                content: "";
+                position: absolute;
+                top: 5px;
+                right: 5px;
+                width: 5px;
+                height: 5px;
+                border-radius: 50%;
+                background: var(--b);
+            }
+            .now {
+                box-shadow: inset 0 0 0 2px var(--b);
+            }
+            .months {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 14px;
+                margin-top: 10px;
+            }
+            .months h3 {
+                font-size: 13px;
+                margin: 0 0 5px;
+                display: flex;
+                justify-content: space-between;
+            }
+            .mini {
+                display: grid;
+                grid-template-columns: repeat(7, 1fr);
+                gap: 2px;
+            }
+            .mini i {
+                aspect-ratio: 1;
+                border-radius: 3px;
+                background: var(--line);
+            }
+            .cols {
+                display: flex;
+                align-items: flex-end;
+                gap: 6px;
+                height: 130px;
+                margin-top: 12px;
+            }
+            .cols div {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                justify-content: flex-end;
+                align-items: center;
+                height: 100%;
+                font-size: 11px;
+                color: var(--mute);
+            }
+            .cols s {
+                display: block;
+                width: 100%;
+                border-radius: 6px 6px 2px 2px;
+                background: linear-gradient(var(--b), var(--a));
+                min-height: 3px;
+            }
+            .bar {
+                margin-top: 12px;
+            }
+            .bar div {
+                display: flex;
+                justify-content: space-between;
+                font-size: 14px;
+                font-weight: 600;
+            }
+            .bar div span + span {
+                color: var(--mute);
+                font-weight: 400;
+            }
+            .bar s {
+                display: block;
+                height: 10px;
+                border-radius: 5px;
+                margin-top: 4px;
+                background: color-mix(in srgb, var(--c) 16%, transparent);
+                text-decoration: none;
+                overflow: hidden;
+            }
+            .bar u {
+                display: block;
+                height: 100%;
+                background: var(--c);
+            }
+            .kpis {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 8px;
+                margin: 10px 0 4px;
+            }
+            .kpis div {
+                background: var(--line);
+                border-radius: 12px;
+                padding: 10px;
+            }
+            .kpis b {
+                display: block;
+                font: 400 22px var(--d);
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .kpis small {
+                color: var(--mute);
+                font-size: 12px;
+            }
+            .note {
+                margin: 0;
+                color: var(--mute);
+                font-size: 13px;
+            }
+            label.note {
+                display: block;
+                margin-top: 16px;
+            }
+            textarea {
+                width: 100%;
+                margin-top: 6px;
+                min-height: 76px;
+                resize: vertical;
+                background: var(--bg);
+                color: var(--ink);
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                padding: 10px;
+                font: inherit;
+            }
+            textarea:focus {
+                outline: 2px solid var(--b);
+                border-color: transparent;
+            }
+            .pages {
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 8px;
+            }
+            .pages button {
+                padding: 12px 0;
+                border-radius: 14px;
+                background: var(--card);
+                font: 400 17px var(--d);
+                letter-spacing: 0.05em;
+                text-transform: uppercase;
+                color: var(--mute);
+                border: 2px solid transparent;
+                transition:
+                    transform 0.12s,
+                    color 0.25s,
+                    border-color 0.25s,
+                    box-shadow 0.25s;
+            }
+            .pages [aria-pressed="true"] {
+                color: #fff;
+                border-color: var(--a);
+                box-shadow: 0 0 16px #ff3d9a66;
+            }
+            [hidden] {
+                display: none !important;
+            }
+            .skills {
+                display: grid;
+                grid-template-columns: repeat(
+                    auto-fill,
+                    minmax(max(230px, 30%), 1fr)
+                );
+                gap: 10px;
+                margin-top: 12px;
+            }
+            .skill {
+                display: grid;
+                grid-template-columns: auto minmax(0, 1fr);
+                gap: 12px 14px;
+                align-items: center;
+                padding: 14px;
+                border-radius: 14px;
+                background: color-mix(in srgb, var(--c) 7%, var(--card));
+                border: 1px solid var(--line);
+                transition:
+                    transform 0.25s ease,
+                    border-color 0.25s,
+                    box-shadow 0.25s;
+            }
+            .skill:hover {
+                transform: translateY(-2px);
+                border-color: color-mix(in srgb, var(--c) 45%, var(--line));
+                box-shadow: 0 8px 20px -12px var(--c);
+            }
+            .sk-ring {
+                position: relative;
+                width: 76px;
+                height: 76px;
+            }
+            .sk-ring .pr {
+                width: 76px;
+                height: 76px;
+            }
+            .sk-ring .pr circle {
+                stroke-width: 2.8;
+            }
+            .skill h3 .ico {
+                display: inline-block;
+                margin-right: 6px;
+                font-size: 17px;
+                vertical-align: -1px;
+                transition: transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1);
+            }
+            .skill:hover .ico {
+                transform: scale(1.12);
+            }
+            .skill h3 {
+                margin: 0;
+                font: 400 15px var(--d);
+                letter-spacing: 0.05em;
+                text-transform: uppercase;
+            }
+            .skill b {
+                display: block;
+                margin-top: 2px;
+                font-size: 13px;
+                font-weight: 700;
+                color: var(--c);
+            }
+            .skill small {
+                display: block;
+                margin-top: 1px;
+                font-size: 12px;
+                color: var(--mute);
+            }
+            .sk-ring .in {
+                position: absolute;
+                inset: 0;
+                display: grid;
+                place-content: center;
+                text-align: center;
+            }
+            .sk-ring .in b {
+                margin: 0;
+                font: 400 20px/1 var(--d);
+                color: var(--ink);
+            }
+            .sk-ring .in small {
+                margin-top: 3px;
+                font-size: 10.5px;
+                color: var(--mute);
+            }
+            .sk-foot {
+                grid-column: 1/-1;
+                display: flex;
+                white-space: nowrap;
+                justify-content: space-between;
+                gap: 8px;
+                padding-top: 10px;
+                border-top: 1px solid var(--line);
+                font-size: 12px;
+                color: var(--mute);
+                font-variant-numeric: tabular-nums;
+            }
+            .skill.near .pr .val {
+                animation: glowRing 2.6s ease-in-out infinite;
+            }
+            main[data-anim] .skill {
+                animation: fade 0.35s ease-out backwards;
+                animation-delay: calc(var(--i) * 30ms);
+            }
+            main[data-anim] .skill .pr .val {
+                animation: ringIn 0.9s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+                animation-delay: calc(var(--i) * 30ms + 0.1s);
+            }
+            main[data-anim] .skill.near .pr .val {
+                animation:
+                    ringIn 0.9s cubic-bezier(0.4, 0, 0.2, 1) backwards,
+                    glowRing 2.6s ease-in-out 1s infinite;
+            }
+            .badge {
+                transition: transform 0.25s ease;
+            }
+            .badge:hover {
+                transform: translateY(-2px);
+            }
+            .badges {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+                gap: 8px;
+                margin-top: 8px;
+            }
+            .bcat {
+                display: flex;
+                justify-content: space-between;
+                margin: 18px 0 0;
+                font-size: 12px;
+                font-weight: 700;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                color: var(--mute);
+            }
+            .badge {
+                border-radius: 14px;
+                padding: 12px;
+                background: var(--line);
+                text-align: center;
+            }
+            .badge span {
+                display: block;
+                font-size: 28px;
+            }
+            .badge strong {
+                display: block;
+                font-size: 14px;
+                margin-top: 4px;
+            }
+            .badge small {
+                color: var(--mute);
+                font-size: 12px;
+            }
+            .badge:not(.lock) {
+                background: linear-gradient(160deg, #3b1a78, #7a1f6a);
+                box-shadow: inset 0 0 0 1px #ffb52e66;
+            }
+            .badge.lock {
+                opacity: 0.55;
+            }
+            .badge.lock span {
+                filter: grayscale(1);
+            }
+            .badge i {
+                display: block;
+                height: 3px;
+                border-radius: 2px;
+                margin-top: 8px;
+                background: var(--bg);
+                overflow: hidden;
+            }
+            .badge i u {
+                display: block;
+                height: 100%;
+                background: var(--b);
+            }
+            .badge em {
+                display: block;
+                margin-top: 4px;
+                font-style: normal;
+                font-size: 11.5px;
+                color: var(--mute);
+                font-variant-numeric: tabular-nums;
+            }
+            .sub {
+                margin-top: 26px;
+            }
+            main[data-anim="f"] #view,
+            main[data-anim="f"] #goals,
+            main[data-anim="f"] #miles {
+                animation: fade 0.25s ease-out;
+            }
+            main[data-anim="r"] #view {
+                animation: fromR 0.25s ease-out;
+            }
+            main[data-anim="l"] #view {
+                animation: fromL 0.25s ease-out;
+            }
+            main[data-anim] .bar u {
+                animation: grow 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            main[data-anim] .cols s {
+                animation: rise 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            @keyframes ringIn {
+                from {
+                    stroke-dashoffset: 94.25;
+                }
+            }
+            @keyframes glowRing {
+                50% {
+                    filter: drop-shadow(0 0 3px var(--c));
+                }
+            }
+            @keyframes strike {
+                from {
+                    background-size: 0 1.5px;
+                }
+            }
+            @keyframes segIn {
+                from {
+                    transform: scaleX(0.15);
+                    opacity: 0.5;
+                }
+            }
+            @keyframes draw {
+                from {
+                    stroke-dashoffset: 16;
+                }
+            }
+            @keyframes fade {
+                from {
+                    opacity: 0;
+                }
+            }
+            @keyframes fromR {
+                from {
+                    opacity: 0;
+                    transform: translateX(8px);
+                }
+            }
+            @keyframes fromL {
+                from {
+                    opacity: 0;
+                    transform: translateX(-8px);
+                }
+            }
+            @keyframes grow {
+                from {
+                    width: 0;
+                }
+            }
+            @keyframes rise {
+                from {
+                    height: 0;
+                }
+            }
+            @media (min-width: 960px) {
+                body {
+                    padding: 24px;
+                }
+                main {
+                    max-width: 1180px;
+                }
+                .hero {
+                    padding: 22px 26px;
+                    grid-template-columns: auto minmax(0, 1.2fr) minmax(0, 1fr);
+                    grid-template-areas: "ring lvl stats" "ring meta stats";
+                    column-gap: 28px;
+                    row-gap: 10px;
+                }
+                .stats {
+                    border-top: 0;
+                    padding-top: 0;
+                    border-left: 1px solid var(--line);
+                    padding-left: 28px;
+                }
+                .meta {
+                    align-self: start;
+                }
+                .cal button,
+                .cal span {
+                    aspect-ratio: auto;
+                    height: 68px;
+                }
+                .bars {
+                    display: grid;
+                    grid-template-columns: repeat(
+                        auto-fill,
+                        minmax(260px, 1fr)
+                    );
+                    column-gap: 32px;
+                }
+                .kpis {
+                    grid-template-columns: repeat(3, minmax(0, 220px));
+                }
+                .ring {
+                    width: 104px;
+                    height: 104px;
+                }
+                .ring > div {
+                    width: 94px;
+                    height: 94px;
+                }
+                .ring b {
+                    font-size: 28px;
+                }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                *,
+                *::before,
+                *::after {
+                    animation: none !important;
+                    transition: none !important;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <main id="main">
+            <section class="hero" id="hero">
+                <div class="ring" id="ring">
+                    <div><b id="pct">0%</b><small id="pctL">today</small></div>
+                </div>
+                <div class="lvl">
+                    <p class="who" id="who"></p>
+                    <div class="lvt">
+                        <h1 id="level">Level 1</h1>
+                        <span id="rank">Rookie</span>
+                    </div>
+                    <div class="xp"><u id="xpbar" style="width: 0"></u></div>
+                    <p class="xpt">
+                        <span id="xpn"></span><span id="xpt"></span>
+                    </p>
+                </div>
+                <div class="stats">
+                    <div><b id="streak">0</b><small>day streak</small></div>
+                    <div>
+                        <b id="count">0</b><small id="countL">sessions</small>
+                    </div>
+                    <div><b id="best">0</b><small>best streak</small></div>
+                </div>
+                <p class="meta">
+                    <span id="status">Loading your progress…</span
+                    ><span id="cd" hidden></span>
+                </p>
+            </section>
+            <nav class="pages" id="pages"></nav>
+            <nav class="tabs" id="tabs"></nav>
+            <div class="nav" id="nav">
+                <button id="prev" aria-label="Previous period">‹</button>
+                <div>
+                    <h2 id="title"></h2>
+                    <button class="jump" id="jump">Back to today</button>
+                </div>
+                <button id="next" aria-label="Next period">›</button>
+            </div>
+            <p class="note" id="note"></p>
+            <section id="view"></section>
+            <section id="goals"></section>
+            <section id="miles"></section>
+        </main>
+        <script>
+            const START = "2027-01-04",
+                NAME = "Carlos Andrés";
+            // The weekly routine is data: each saved version applies from its date on, so past days keep the plan they had.
+            const DEFAULT = {
+                walk: {
+                    name: "Literary Walk",
+                    time: "7:00",
+                    short: "Walk",
+                    color: "#0f9f8a",
+                    skill: "Stamina",
+                    icon: "🚶",
+                    days: [0, 1, 2, 3, 4, 5],
+                    from: "",
+                    to: "",
+                },
+                lang: {
+                    name: "French by Michel Thomas",
+                    time: "12:00",
+                    short: "Language",
+                    color: "#2f7de1",
+                    skill: "Languages",
+                    icon: "🗣️",
+                    days: [1, 2, 3, 4, 5],
+                    from: "",
+                    to: "",
+                },
+                gym: {
+                    name: "Gym",
+                    time: "4:00",
+                    short: "Gym",
+                    color: "#e8621f",
+                    skill: "Strength",
+                    icon: "🏋️",
+                    days: [1, 2, 3, 4, 5],
+                    from: "",
+                    to: "",
+                },
+                ai: {
+                    name: "AI study or project",
+                    time: "",
+                    short: "AI",
+                    color: "#7c4dff",
+                    skill: "Intelligence",
+                    icon: "🤖",
+                    days: [1, 3, 6],
+                    from: "",
+                    to: "",
+                },
+                dance: {
+                    name: "Dance class",
+                    time: "7:00",
+                    short: "Dance",
+                    color: "#d9388a",
+                    skill: "Charisma",
+                    icon: "💃",
+                    days: [2, 4],
+                    from: "",
+                    to: "",
+                },
+                inv: {
+                    name: "Investing",
+                    time: "",
+                    short: "Investing",
+                    color: "#b7860b",
+                    skill: "Money smarts",
+                    icon: "📈",
+                    days: [1],
+                    from: "",
+                    to: "",
+                },
+                drive: {
+                    name: "Driving course or theory",
+                    time: "",
+                    short: "Driving",
+                    color: "#8a6a4a",
+                    skill: "Driving",
+                    icon: "🚗",
+                    days: [3, 6],
+                    from: "",
+                    to: "2027-03-31",
+                },
+                stop: {
+                    name: "Games off by 10:30",
+                    time: "10:30",
+                    short: "Games off",
+                    color: "#64708a",
+                    skill: "Discipline",
+                    icon: "🎮",
+                    days: [1, 2, 3, 4],
+                    from: "",
+                    to: "",
+                },
+                review: {
+                    name: "Weekly review",
+                    time: "",
+                    short: "Review",
+                    color: "#3f9a3f",
+                    skill: "Focus",
+                    icon: "🧭",
+                    days: [0],
+                    from: "",
+                    to: "",
+                },
+                french: {
+                    name: "French class",
+                    time: "6:30–8:30 pm",
+                    short: "French",
+                    color: "#3aa0d8",
+                    skill: "French",
+                    icon: "🇫🇷",
+                    days: [2, 4],
+                    from: "2027-01-20",
+                    to: "2027-03-26",
+                },
+            };
+            let H = {},
+                STAT = {},
+                ICON = {};
+
+            const MILES = [
+                ["lic", "Get the driver license", "2027-03-31"],
+                ["french", "Sign up for a French course"],
+                ["gymj", "Sign up for the gym"],
+                ["dj", "Sign up for a dancing class"],
+            ];
+            // Every skill can earn the same XP per week, split across its sessions, so rare habits are worth more each time.
+            const XPW = 120,
+                PERFECT = 10;
+            // Level 2 takes about one full week of sessions; each level after costs LV more than the last.
+            const LV = 1000,
+                lvAt = (n) => (LV * (n - 1) * n) / 2;
+
+            const RANKS = [
+                "Rookie",
+                "Hustler",
+                "Grinder",
+                "Player",
+                "Boss",
+                "Kingpin",
+                "Legend",
+            ];
+
+            // Badges by group: [icon, name, description, summary() field, target]
+            const BADGES = [
+                [
+                    "Getting started",
+                    [
+                        ["👣", "First step", "Finish a session", "sessions", 1],
+                        ["📝", "Dear diary", "Write a day note", "notes", 1],
+                        ["💎", "Flawless", "Have a perfect day", "perfect", 1],
+                        [
+                            "🗓️",
+                            "Perfect week",
+                            "Every mission, Monday to Sunday",
+                            "pweeks",
+                            1,
+                        ],
+                    ],
+                ],
+                [
+                    "Streaks",
+                    [
+                        ["🔥", "On a roll", "3-day streak", "best", 3],
+                        ["📅", "Week warrior", "7-day streak", "best", 7],
+                        ["🌙", "Fortnight", "14-day streak", "best", 14],
+                        ["⚡", "Unstoppable", "30-day streak", "best", 30],
+                        ["🌊", "Sixty strong", "60-day streak", "best", 60],
+                        ["🛡️", "Iron will", "100-day streak", "best", 100],
+                        ["🏔️", "Half-year hero", "182-day streak", "best", 182],
+                        ["🌞", "Year of fire", "365-day streak", "best", 365],
+                    ],
+                ],
+                [
+                    "Consistency",
+                    [
+                        [
+                            "✨",
+                            "Perfectionist",
+                            "10 perfect days",
+                            "perfect",
+                            10,
+                        ],
+                        [
+                            "💠",
+                            "Flawless fifty",
+                            "50 perfect days",
+                            "perfect",
+                            50,
+                        ],
+                        [
+                            "👑",
+                            "Century of perfection",
+                            "100 perfect days",
+                            "perfect",
+                            100,
+                        ],
+                        ["🧱", "Solid month", "4 perfect weeks", "pweeks", 4],
+                        ["🏛️", "Monument", "12 perfect weeks", "pweeks", 12],
+                        [
+                            "📆",
+                            "Strong month",
+                            "A month at 80% or more",
+                            "gmonths",
+                            1,
+                        ],
+                        [
+                            "🏅",
+                            "Strong quarter",
+                            "3 months at 80% or more",
+                            "gmonths",
+                            3,
+                        ],
+                        [
+                            "🎖️",
+                            "Strong year",
+                            "10 months at 80% or more",
+                            "gmonths",
+                            10,
+                        ],
+                        [
+                            "☀️",
+                            "Showing up",
+                            "Active on 100 days",
+                            "active",
+                            100,
+                        ],
+                        [
+                            "🌍",
+                            "Always there",
+                            "Active on 300 days",
+                            "active",
+                            300,
+                        ],
+                        [
+                            "🗺️",
+                            "Every month",
+                            "Active in all 12 months of 2027",
+                            "mactive",
+                            12,
+                        ],
+                        ["🖋️", "Journaler", "Write 50 day notes", "notes", 50],
+                        ["📖", "Memoir", "Write 200 day notes", "notes", 200],
+                    ],
+                ],
+                [
+                    "Volume",
+                    [
+                        ["🎯", "Fifty", "50 sessions", "sessions", 50],
+                        ["🏋️", "Grind mode", "250 sessions", "sessions", 250],
+                        [
+                            "🏆",
+                            "Thousand club",
+                            "1,000 sessions",
+                            "sessions",
+                            1000,
+                        ],
+                        ["🚀", "Machine", "1,500 sessions", "sessions", 1500],
+                    ],
+                ],
+                [
+                    "Habits",
+                    [
+                        ["🚶", "Wanderer", "50 walks", "n_walk", 50],
+                        ["🥾", "Trailblazer", "250 walks", "n_walk", 250],
+                        [
+                            "🗣️",
+                            "First words",
+                            "25 language lessons",
+                            "n_lang",
+                            25,
+                        ],
+                        [
+                            "🌐",
+                            "Fluent-ish",
+                            "150 language lessons",
+                            "n_lang",
+                            150,
+                        ],
+                        ["🥐", "Bonjour", "5 French classes", "n_french", 5],
+                        [
+                            "🗼",
+                            "Francophone",
+                            "All 19 French classes",
+                            "n_french",
+                            19,
+                        ],
+                        ["💪", "Gym rat", "50 gym sessions", "n_gym", 50],
+                        ["🦍", "Beast", "200 gym sessions", "n_gym", 200],
+                        ["🤖", "Tinkerer", "25 AI sessions", "n_ai", 25],
+                        ["🧠", "Big brain", "120 AI sessions", "n_ai", 120],
+                        ["💃", "Dancer", "20 dance classes", "n_dance", 20],
+                        [
+                            "🕺",
+                            "Dance machine",
+                            "80 dance classes",
+                            "n_dance",
+                            80,
+                        ],
+                        ["📈", "Saver", "12 investing sessions", "n_inv", 12],
+                        [
+                            "💰",
+                            "Compounder",
+                            "48 investing sessions",
+                            "n_inv",
+                            48,
+                        ],
+                        [
+                            "🚗",
+                            "Learner driver",
+                            "20 driving sessions",
+                            "n_drive",
+                            20,
+                        ],
+                        [
+                            "🎮",
+                            "Off switch",
+                            "Games off 50 nights",
+                            "n_stop",
+                            50,
+                        ],
+                        [
+                            "😴",
+                            "Sleep champion",
+                            "Games off 180 nights",
+                            "n_stop",
+                            180,
+                        ],
+                        [
+                            "🧭",
+                            "Reflective",
+                            "12 weekly reviews",
+                            "n_review",
+                            12,
+                        ],
+                        [
+                            "📚",
+                            "Year in review",
+                            "48 weekly reviews",
+                            "n_review",
+                            48,
+                        ],
+                    ],
+                ],
+                [
+                    "Levels and skills",
+                    [
+                        ["⭐", "Rising star", "Reach level 5", "lv", 5],
+                        ["🌠", "Double digits", "Reach level 10", "lv", 10],
+                        [
+                            "🎓",
+                            "Specialist",
+                            "Any skill to level 5",
+                            "topSkill",
+                            5,
+                        ],
+                        [
+                            "🧬",
+                            "Master",
+                            "Any skill to level 15",
+                            "topSkill",
+                            15,
+                        ],
+                        [
+                            "🐉",
+                            "Grandmaster",
+                            "Any skill to level 25",
+                            "topSkill",
+                            25,
+                        ],
+                        [
+                            "⚖️",
+                            "Well-rounded",
+                            "Every skill to level 3",
+                            "minSkill",
+                            3,
+                        ],
+                        [
+                            "🌈",
+                            "Renaissance",
+                            "Every skill to level 6",
+                            "minSkill",
+                            6,
+                        ],
+                    ],
+                ],
+                [
+                    "Milestones",
+                    [
+                        [
+                            "🚩",
+                            "Goal getter",
+                            "Finish 2 milestones",
+                            "miles",
+                            2,
+                        ],
+                        [
+                            "🪪",
+                            "Licensed",
+                            "Get the driver license",
+                            "m_lic",
+                            1,
+                        ],
+                        [
+                            "🌟",
+                            "Mission complete",
+                            "Finish every milestone",
+                            "miles",
+                            MILES.length,
+                        ],
+                    ],
+                ],
+            ];
+            const planOf = (k) => {
+                const [y, m, d] = k.split("-");
+                return plan(D(+y, m - 1, +d));
+            };
+            const perfectDay = (k) => {
+                const p = planOf(k),
+                    x = done(k);
+                return p.length > 0 && p.every((h) => x[h]);
+            };
+            function score() {
+                const xp = {},
+                    n = {};
+                let total = 0;
+                for (const k in data) {
+                    if (!isDay(k)) continue;
+                    const x = done(k);
+                    let c = 0;
+                    for (const h in STAT)
+                        if (x[h]) {
+                            xp[h] = (xp[h] || 0) + STAT[h][1];
+                            n[h] = (n[h] || 0) + 1;
+                            total += STAT[h][1];
+                            c++;
+                        }
+                    if (c && perfectDay(k)) total += PERFECT * planOf(k).length;
+                }
+                // A scheduled session left undone on a finished day (from the plan start) costs the XP it would have earned.
+                let lost = 0;
+                const miss = {};
+                for (
+                    let d = D(2027, 0, 4), y = add(today(), -1);
+                    d <= y;
+                    d = add(d, 1)
+                ) {
+                    const x = done(key(d));
+                    for (const h of plan(d))
+                        if (!x[h]) {
+                            miss[h] = (miss[h] || 0) + 1;
+                            xp[h] = (xp[h] || 0) - STAT[h][1];
+                            lost += STAT[h][1];
+                        }
+                }
+                for (const h in xp) xp[h] = Math.max(0, xp[h]);
+                total = Math.max(0, total - lost);
+                const lv = Math.floor(
+                        (1 + Math.sqrt(1 + (8 * total) / LV)) / 2,
+                    ),
+                    lo = lvAt(lv),
+                    hi = lvAt(lv + 1);
+                return { xp, n, total, lv, lo, hi, lost, miss };
+            }
+            function summary() {
+                const g = score(),
+                    md = done("milestones");
+                let perfect = 0,
+                    first = key(today()),
+                    best = 0,
+                    run = 0,
+                    active = 0,
+                    notes = 0,
+                    pweeks = 0,
+                    gmonths = 0;
+                const months = new Set();
+                for (const k in data) {
+                    if (!isDay(k)) continue;
+                    if (perfectDay(k)) perfect++;
+                    if (k < first) first = k;
+                    if (Object.values(done(k)).some(Boolean)) {
+                        active++;
+                        if (k >= START) months.add(k.slice(0, 7));
+                    }
+                    if (data[k].note?.trim()) notes++;
+                }
+                const [y, m, d] = first.split("-");
+                for (let t = D(+y, m - 1, +d); t <= today(); t = add(t, 1)) {
+                    run = ratio(t) >= 0.5 ? run + 1 : 0;
+                    best = Math.max(best, run);
+                }
+                for (let w = D(2027, 0, 4); add(w, 6) <= today(); w = add(w, 7))
+                    if (days(w, add(w, 6)).every((x) => perfectDay(key(x))))
+                        pweeks++;
+                for (let i = 0; i < 12; i++) {
+                    const e = D(2027, i + 1, 0);
+                    if (e <= today() && stats(days(D(2027, i, 1), e)).pct >= 80)
+                        gmonths++;
+                }
+                const lvls = Object.keys(STAT).map((h) => sl(g.xp[h] || 0)),
+                    per = Object.fromEntries(
+                        Object.keys(STAT).map((h) => ["n_" + h, g.n[h] || 0]),
+                    );
+                return {
+                    ...g,
+                    ...per,
+                    perfect,
+                    best,
+                    active,
+                    notes,
+                    pweeks,
+                    gmonths,
+                    mactive: months.size,
+                    topSkill: Math.max(...lvls),
+                    minSkill: Math.min(...lvls),
+                    sessions: Object.values(g.n).reduce((a, b) => a + b, 0),
+                    miles: MILES.filter(([id]) => md[id]).length,
+                    m_lic: md.lic ? 1 : 0,
+                };
+            }
+            const sl = (v) => Math.floor(v / 200) + 1;
+            const calm = () =>
+                matchMedia("(prefers-reduced-motion: reduce)").matches;
+            function tween(id, to, suf = "") {
+                const el = $(id),
+                    from = +el.dataset.v || 0;
+                el.dataset.v = to;
+                cancelAnimationFrame(el._r);
+                if (from === to || calm()) {
+                    el.textContent = to + suf;
+                    return;
+                }
+                const t0 = performance.now(),
+                    f = (t) => {
+                        const p = Math.min(1, (t - t0) / 450),
+                            e = 1 - (1 - p) ** 3;
+                        el.textContent =
+                            Math.round(from + (to - from) * e) + suf;
+                        if (p < 1) el._r = requestAnimationFrame(f);
+                    };
+                el._r = requestAnimationFrame(f);
+            }
+            const PAGES = ["Missions", "Routine", "Character", "Progress"];
+            let page = "Missions",
+                pview = "Week";
+            const VIEWS = ["Week", "Month", "Quarter", "Semester", "Year"];
+            const $ = (id) => document.getElementById(id);
+            const esc = (s) =>
+                s.replace(
+                    /[&<>"]/g,
+                    (c) =>
+                        ({
+                            "&": "&amp;",
+                            "<": "&lt;",
+                            ">": "&gt;",
+                            '"': "&quot;",
+                        })[c],
+                );
+            const key = (d) =>
+                d.getFullYear() +
+                "-" +
+                String(d.getMonth() + 1).padStart(2, "0") +
+                "-" +
+                String(d.getDate()).padStart(2, "0");
+            const D = (y, m, d) => new Date(y, m, d),
+                add = (d, n) =>
+                    D(d.getFullYear(), d.getMonth(), d.getDate() + n);
+            const today = () => {
+                const n = new Date();
+                return D(n.getFullYear(), n.getMonth(), n.getDate());
+            };
+            const until = (k) => {
+                const [y, m, d] = k.split("-");
+                return Math.round((D(+y, m - 1, +d) - today()) / 864e5);
+            };
+            const fmt = (d, o) => d.toLocaleDateString("en-US", o);
+            let view = "Day",
+                sel = today(),
+                data = {},
+                col = null,
+                ready = false;
+            const done = (k) => data[k]?.done || {};
+            const versions = () =>
+                data.routine?.v?.length
+                    ? data.routine.v
+                    : [{ from: "", h: DEFAULT }];
+            const routineAt = (k) => {
+                let r = versions()[0].h;
+                for (const v of versions()) if (v.from <= k) r = v.h;
+                return r;
+            };
+            const current = () => routineAt(key(today()));
+            const isDay = (k) => /^\d{4}-\d{2}-\d{2}$/.test(k);
+            // Rebuild the lookup tables from every habit that has ever been in the routine (latest definition wins).
+            function applyRoutine() {
+                const all = {};
+                for (const v of versions()) Object.assign(all, v.h);
+                H = {};
+                STAT = {};
+                ICON = {};
+                for (const h in all) {
+                    const r = all[h];
+                    H[h] = [r.name, r.time, r.short || r.name, r.color];
+                    STAT[h] = [
+                        r.skill || r.name,
+                        Math.round(XPW / Math.max(1, r.days.length)),
+                    ];
+                    ICON[h] = r.icon || "⭐";
+                }
+            }
+            const plan = (d) => {
+                const k = key(d),
+                    r = routineAt(k);
+                return Object.keys(r).filter(
+                    (h) =>
+                        r[h].days.includes(d.getDay()) &&
+                        (!r[h].from || k >= r[h].from) &&
+                        (!r[h].to || k <= r[h].to),
+                );
+            };
+            const ratio = (d) => {
+                const p = plan(d),
+                    x = done(key(d));
+                return p.length ? p.filter((h) => x[h]).length / p.length : 0;
+            };
+            function streak() {
+                let d = today(),
+                    n = 0;
+                if (ratio(d) < 0.5) d = add(d, -1);
+                while (ratio(d) >= 0.5) {
+                    n++;
+                    d = add(d, -1);
+                }
+                return n;
+            }
+            function range() {
+                const y = sel.getFullYear(),
+                    m = sel.getMonth();
+                if (view === "Day") return [sel, sel];
+                if (view === "Week") {
+                    const s = add(sel, -((sel.getDay() + 6) % 7));
+                    return [s, add(s, 6)];
+                }
+                const len = { Month: 1, Quarter: 3, Semester: 6, Year: 12 }[
+                        view
+                    ],
+                    s = m - (m % len);
+                return [D(y, s, 1), D(y, s + len, 0)];
+            }
+            const days = (a, b) => {
+                const r = [];
+                for (let d = a; d <= b; d = add(d, 1)) r.push(d);
+                return r;
+            };
+            function stats(list) {
+                const warm = list.every((d) => key(d) < START),
+                    o = {};
+                let n = 0,
+                    due = 0;
+                for (const d of list) {
+                    const k = key(d);
+                    if (!warm && k < START) continue;
+                    const x = done(k);
+                    for (const h of plan(d)) {
+                        o[h] ??= [0, 0, 0];
+                        o[h][1]++;
+                        if (d <= today()) {
+                            o[h][2]++;
+                            due++;
+                            if (x[h]) {
+                                o[h][0]++;
+                                n++;
+                            }
+                        }
+                    }
+                }
+                return { o, n, pct: due ? Math.round((n / due) * 100) : 0 };
+            }
+            const shade = (r) =>
+                r
+                    ? `background:color-mix(in srgb,var(--a) ${25 + r * 75}%,var(--line));${r > 0.45 ? "color:#fff" : ""}`
+                    : "";
+            const home = () =>
+                ["Quarter", "Semester", "Year"].includes(view) &&
+                key(today()) < START
+                    ? D(2027, 0, 4)
+                    : today();
+            const queue = {};
+            function save(k) {
+                if (!col) return;
+                queue[k] = (queue[k] || Promise.resolve())
+                    .then(() => col.doc(k).set(data[k]))
+                    .catch(() => {
+                        $("status").textContent =
+                            "That change did not save. Try again.";
+                    });
+            }
+            function flip(k, h) {
+                const x = { ...done(k) };
+                x[h] = !x[h];
+                data[k] = { ...data[k], done: x };
+                render();
+                if (x[h])
+                    document
+                        .querySelector(`[data-k="${k}"][data-h="${h}"]`)
+                        ?.classList.add("just");
+                save(k);
+            }
+            let noteT,
+                editing = null;
+            function noteInput(k, v) {
+                data[k] = { ...data[k], done: done(k), note: v };
+                editing = k;
+                clearTimeout(noteT);
+                noteT = setTimeout(flush, 700);
+            }
+            function flush() {
+                if (!editing) return;
+                clearTimeout(noteT);
+                const k = editing;
+                editing = null;
+                save(k);
+            }
+            const off = (d) => (!ready || d > today() ? "disabled" : "");
+            const CIRC = 2 * Math.PI * 15;
+            function task(id, label, sub, right, color, on, p, k, h, dis) {
+                return `<button class="task" id="${id}" style="--c:${color}" data-k="${k}" data-h="${h}" aria-pressed="${!!on}" ${dis}><svg class="pr" viewBox="0 0 36 36" aria-hidden="true"><circle class="trk" cx="18" cy="18" r="15"/><circle class="val" id="r-${id}" cx="18" cy="18" r="15" transform="rotate(-90 18 18)" stroke-dasharray="${CIRC}" style="stroke-dashoffset:${CIRC * (1 - p)}"/>${on ? '<path class="ck" d="M12.5 18.5l3.5 3.5 7-7.5"/>' : ""}</svg><span><b class="tl">${label}</b>${sub ? `<small>${sub}</small>` : ""}</span>${right ? `<em>${right}</em>` : ""}</button>`;
+            }
+            const mpct = (l) => {
+                const s = stats(l);
+                return Object.values(s.o).some((o) => o[2]) ? s.pct : null;
+            };
+            const sumLine = (a, b) => {
+                const s = stats(days(a, b)),
+                    due = Object.values(s.o).reduce((t, o) => t + o[2], 0);
+                return `<p class="note prog">${due ? `${s.n} of ${due} sessions done · ${s.pct}%` : "Nothing due yet in this period"}</p>`;
+            };
+            function viewHTML(a, b) {
+                if (view === "Day") {
+                    const k = key(sel),
+                        p = plan(sel),
+                        x = done(k),
+                        n = p.filter((h) => x[h]).length,
+                        isT = k === key(today());
+                    return (
+                        `<h2>${isT ? "Today's missions" : "Missions"}</h2><p class="note prog">${n} of ${p.length} done${isT ? " · " + (n * 2 >= p.length ? "Streak safe today ✓" : `Finish ${Math.ceil(p.length / 2 - n)} more to keep your streak`) : ""}${n === p.length ? " · 💎 Perfect day" : ""}</p>` +
+                        p
+                            .map((h) => {
+                                const ws = add(sel, -((sel.getDay() + 6) % 7)),
+                                    pl = days(ws, add(ws, 6)).filter((d) =>
+                                        plan(d).includes(h),
+                                    ),
+                                    dn = pl.filter(
+                                        (d) => done(key(d))[h],
+                                    ).length;
+                                return task(
+                                    "t-" + h,
+                                    H[h][0],
+                                    (H[h][1] ? H[h][1] + " · " : "") +
+                                        STAT[h][0],
+                                    !x[h] && sel < today() && k >= START
+                                        ? `<span class="pen">Missed · −${STAT[h][1]} XP</span>`
+                                        : `<span class="wk" title="${dn} of ${pl.length} this week">${pl
+                                              .map((d) => {
+                                                  const kd = key(d),
+                                                      st = done(kd)[h]
+                                                          ? "on"
+                                                          : d < today()
+                                                            ? "miss"
+                                                            : "up";
+                                                  return `<i class="${st}${kd === k ? " cur" : ""}"></i>`;
+                                              })
+                                              .join(
+                                                  "",
+                                              )}<small>${dn}/${pl.length}</small></span>`,
+                                    H[h][3],
+                                    x[h],
+                                    dn / pl.length,
+                                    k,
+                                    h,
+                                    off(sel),
+                                );
+                            })
+                            .join("") +
+                        `<label class="note" for="dnote">Notes for ${isT ? "today" : fmt(sel, { month: "short", day: "numeric" })}</label><textarea id="dnote" data-k="${k}" placeholder="How did it go? Wins, struggles, ideas…" ${ready ? "" : "disabled"}>${esc(data[k]?.note || "")}</textarea>`
+                    );
+                }
+                if (view === "Week") {
+                    const w = days(a, b);
+                    return (
+                        `<h2>Week at a glance</h2>${sumLine(a, b)}<div class="cols">${w
+                            .map((d) => {
+                                const p =
+                                    d <= today()
+                                        ? Math.round(ratio(d) * 100)
+                                        : null;
+                                return `<div title="${fmt(d, { weekday: "long" })}: ${p ?? "upcoming"}${p == null ? "" : "%"}">${p == null ? "" : p + "%"}<s class="${p == null ? "up" : ""}" style="height:${p == null ? 0 : p * 0.75}%"></s>${fmt(d, { weekday: "short" })}</div>`;
+                            })
+                            .join("")}</div>
+  <h2 class="sub">Habit by day</h2><div class="grid"><span></span>${w.map((d) => `<b class="${perfectDay(key(d)) ? "pf" : ""}">${"SMTWTFS"[d.getDay()]}<br>${d.getDate()}</b>`).join("")}` +
+                        Object.keys(H)
+                            .filter((h) => w.some((d) => plan(d).includes(h)))
+                            .map(
+                                (h) =>
+                                    `<span>${H[h][2]}</span>` +
+                                    w
+                                        .map((d) => {
+                                            if (!plan(d).includes(h))
+                                                return "<span></span>";
+                                            const on = done(key(d))[h],
+                                                st = on
+                                                    ? "on"
+                                                    : d > today()
+                                                      ? "up"
+                                                      : "miss";
+                                            return `<span class="cell ${st}" style="--c:${H[h][3]}" title="${H[h][2]}, ${fmt(d, { weekday: "long" })}: ${on ? "done" : st === "up" ? "upcoming" : "missed"}">${on ? "✓" : ""}</span>`;
+                                        })
+                                        .join(""),
+                            )
+                            .join("") +
+                        '</div><p class="note prog legend"><span class="lg on"></span>Done <span class="lg miss"></span>Missed <span class="lg up"></span>Upcoming · Gold dates are perfect days</p>'
+                    );
+                }
+                if (view === "Month")
+                    return `<h2>Month at a glance</h2>${sumLine(a, b)}<p class="note">Darker means more done. A gold dot marks a day with a note.</p><div class="cal">${[..."MTWTFSS"].map((x) => `<b>${x}</b>`).join("")}${"<i></i>".repeat((a.getDay() + 6) % 7)}${days(
+                        a,
+                        b,
+                    )
+                        .map(
+                            (d) =>
+                                `<span class="${key(d) === key(today()) ? "now" : ""} ${data[key(d)]?.note ? "has" : ""}" title="${fmt(d, { weekday: "long", month: "short", day: "numeric" })}: ${d > today() ? "upcoming" : Math.round(ratio(d) * 100) + "%"}" style="${shade(d > today() ? 0 : ratio(d))}"><div>${d.getDate()}${d <= today() ? `<small>${Math.round(ratio(d) * 100)}%</small>` : ""}</div></span>`,
+                        )
+                        .join("")}</div>`;
+                const months = [];
+                for (
+                    let m = a;
+                    m <= b;
+                    m = D(m.getFullYear(), m.getMonth() + 1, 1)
+                )
+                    months.push([
+                        m,
+                        days(m, D(m.getFullYear(), m.getMonth() + 1, 0)),
+                    ]);
+                return `<h2>Month by month</h2>${sumLine(a, b)}<div class="cols">${months
+                    .map(([m, l]) => {
+                        const p = mpct(l);
+                        return `<div>${p == null ? "—" : p + "%"}<s class="${p == null ? "up" : ""}" style="height:${(p || 0) * 0.75}%"></s>${fmt(m, { month: months.length > 6 ? "narrow" : "short" })}</div>`;
+                    })
+                    .join(
+                        "",
+                    )}</div><div class="months">${months.map(([m, l]) => `<div><h3><span>${fmt(m, { month: "long" })}</span><span>${mpct(l) == null ? "—" : mpct(l) + "%"}</span></h3><div class="mini">${"<span></span>".repeat((m.getDay() + 6) % 7)}${l.map((d) => `<i title="${key(d)}: ${Math.round(ratio(d) * 100)}%" style="${shade(ratio(d))}"></i>`).join("")}</div></div>`).join("")}</div>`;
+            }
+            function goalsHTML(a, b, s) {
+                const due = Object.keys(H).filter((h) => s.o[h]?.[2]),
+                    pc = (h) => s.o[h][0] / s.o[h][2],
+                    sorted = due.sort((x, y) => pc(y) - pc(x)),
+                    perf = days(a, b).filter(
+                        (d) =>
+                            d <= today() &&
+                            (key(d) >= START || key(b) < START) &&
+                            perfectDay(key(d)),
+                    ).length,
+                    kpi = (v, l) => `<div><b>${v}</b><small>${l}</small></div>`;
+                return (
+                    "<h2>Goal by goal</h2>" +
+                    (sorted.length
+                        ? `<div class="kpis">${kpi(perf, "Perfect days")}${kpi(H[sorted[0]][2], "Strongest · " + Math.round(pc(sorted[0]) * 100) + "%")}${kpi(H[sorted.at(-1)][2], "Needs love · " + Math.round(pc(sorted.at(-1)) * 100) + "%")}</div>`
+                        : '<p class="note prog">Nothing is due yet in this period.</p>') +
+                    '<div class="bars">' +
+                    Object.keys(H)
+                        .filter((h) => s.o[h])
+                        .map((h) => {
+                            const [n, t] = s.o[h];
+                            return `<div class="bar" style="--c:${H[h][3]}"><div><span>${H[h][2]}</span><span>${n} of ${t}</span></div><s><u style="width:${(n / t) * 100}%"></u></s></div>`;
+                        })
+                        .join("") +
+                    "</div>"
+                );
+            }
+            function charHTML(sm) {
+                const all = BADGES.flatMap((c) => c[1]),
+                    won = (b) => sm[b[3]] >= b[4],
+                    got = all.filter(won).length;
+                return `<h2>${esc(NAME)}</h2><p class="note prog">Each skill earns up to ${XPW} XP a week, so rarer habits pay more per session. Perfect days add ${PERFECT} XP per mission. A missed session costs the XP it would have earned.</p><div class="skills">${Object.keys(
+                    STAT,
+                )
+                    .map((h, i) => {
+                        const v = sm.xp[h] || 0,
+                            n = sm.n[h] || 0,
+                            p = (v % 200) / 200;
+                        return `<div class="skill ${p >= 0.8 ? "near" : ""}" style="--c:${H[h][3]};--i:${i}"><div class="sk-ring"><svg class="pr" viewBox="0 0 36 36" aria-hidden="true"><circle class="trk" cx="18" cy="18" r="15"/><circle class="val" id="r-s-${h}" cx="18" cy="18" r="15" transform="rotate(-90 18 18)" stroke-dasharray="${CIRC}" style="stroke-dashoffset:${CIRC * (1 - p)}"/></svg><div class="in"><b>${Math.round(p * 100)}%</b><small>to LV ${sl(v) + 1}</small></div></div><div><h3><span class="ico" aria-hidden="true">${ICON[h]}</span>${STAT[h][0]}</h3><b>Level ${sl(v)}</b><small>+${STAT[h][1]} XP a session</small></div><div class="sk-foot"><span>${v % 200} / 200 XP</span><span>${n} done${sm.miss[h] ? ` · <span class="pen">${sm.miss[h]} missed</span>` : ""}</span></div></div>`;
+                    })
+                    .join("")}</div>
+ <h2 class="sub">Badges · ${got} of ${all.length}</h2>${BADGES.map(
+     ([cat, list]) =>
+         `<h3 class="bcat"><span>${cat}</span><span>${list.filter(won).length} / ${list.length}</span></h3><div class="badges">${list
+             .map(([g, name, desc, m, t]) => {
+                 const v = Math.min(sm[m], t),
+                     on = v >= t;
+                 return `<div class="badge ${on ? "" : "lock"}"><span>${g}</span><strong>${name}</strong><small>${desc}</small>${on ? "" : `<i><u style="width:${(v / t) * 100}%"></u></i><em>${v} / ${t}</em>`}</div>`;
+             })
+             .join("")}</div>`,
+ ).join("")}
+ <p class="note prog sub">${sm.total.toLocaleString("en-US")} XP total · ${sm.sessions} sessions · ${sm.perfect} perfect day${sm.perfect === 1 ? "" : "s"}${sm.lost ? ` · <span class="pen">${sm.lost.toLocaleString("en-US")} XP lost to missed sessions</span>` : ""}</p>`;
+            }
+            let draft = null;
+            const clone = (o) => JSON.parse(JSON.stringify(o));
+            const dirty = () =>
+                !!draft && JSON.stringify(draft) !== JSON.stringify(current());
+            const PALETTE = [
+                "#0f9f8a",
+                "#2f7de1",
+                "#e8621f",
+                "#7c4dff",
+                "#d9388a",
+                "#b7860b",
+                "#3aa0d8",
+                "#3f9a3f",
+                "#c2410c",
+                "#64708a",
+            ];
+            const DAYN = [
+                [1, "Mo"],
+                [2, "Tu"],
+                [3, "We"],
+                [4, "Th"],
+                [5, "Fr"],
+                [6, "Sa"],
+                [0, "Su"],
+            ];
+            function routineHTML() {
+                const fld = (h, f, label, type = "text", ph = "") =>
+                    `<label>${label}<input type="${type}" id="r${f}-${h}" data-rh="${h}" data-rf="${f}" value="${esc(draft[h][f] || "")}" placeholder="${ph}"></label>`;
+                return `<h2>Weekly routine</h2><p class="note prog">Choose your habits and the days they happen. Saving applies from today: Missions, goals and XP follow the new routine, and past days keep the one they had.</p>
+ <div class="rlist">${Object.keys(draft)
+     .map((h) => {
+         const r = draft[h],
+             n = r.days.length;
+         return `<div class="rcard" style="--c:${r.color}">
+  <div class="rrow"><input class="ricon" id="ricon-${h}" data-rh="${h}" data-rf="icon" value="${esc(r.icon || "")}" aria-label="Icon"><input class="rname" id="rname-${h}" data-rh="${h}" data-rf="name" value="${esc(r.name)}" aria-label="Mission name"><input type="color" id="rcolor-${h}" data-rh="${h}" data-rf="color" value="${r.color}" aria-label="Color"><button class="rdel" data-rdel="${h}" aria-label="Remove ${esc(r.name)}" title="Remove">✕</button></div>
+  <div class="rdays" role="group" aria-label="Days">${DAYN.map(([i, l]) => `<button class="rday" data-rday="${h}:${i}" aria-pressed="${r.days.includes(i)}">${l}</button>`).join("")}</div>
+  <div class="rgrid">${fld(h, "time", "Time", "text", "Any time")}${fld(h, "short", "Short label")}${fld(h, "skill", "Skill")}${fld(h, "from", "Starts", "date")}${fld(h, "to", "Ends", "date")}</div>
+  <small class="note" id="rxp-${h}">${n ? `${n}× a week · +${Math.round(XPW / n)} XP a session` : "Paused: pick at least one day"}</small></div>`;
+     })
+     .join("")}</div>
+ <button class="radd" data-radd="1">+ Add a habit</button>
+ <div class="rbar"><span class="note" id="rstate"></span><button id="rreset" data-rreset="1">Discard</button><button class="rsave" id="rsave" data-rsave="1">Save routine</button></div>`;
+            }
+            function rbar() {
+                if (!$("rstate")) return;
+                const d = dirty();
+                $("rstate").textContent = d
+                    ? "Unsaved changes"
+                    : "Routine saved";
+                $("rreset").disabled = !d;
+                $("rsave").disabled = !d || !ready;
+            }
+            function saveRoutine() {
+                const t = key(today()),
+                    v = versions().filter((x) => x.from < t);
+                v.push({ from: t, h: clone(draft) });
+                data.routine = { v };
+                save("routine");
+                draft = clone(current());
+                render();
+            }
+            let animT;
+            function render(anim) {
+                applyRoutine();
+                if (page === "Routine" && !draft) draft = clone(current());
+                const prev = {};
+                document
+                    .querySelectorAll(".val")
+                    .forEach((c) => (prev[c.id] = c.style.strokeDashoffset));
+                const ae = document.activeElement,
+                    f = ae?.id,
+                    s0 = ae?.selectionStart,
+                    s1 = ae?.selectionEnd,
+                    [a, b] = range(),
+                    s = stats(days(a, b)),
+                    sm = summary(),
+                    cur = streak();
+                $("tabs").innerHTML = VIEWS.map(
+                    (v) =>
+                        `<button id="v-${v}" data-view="${v}" aria-pressed="${v === view}">${v === "Semester" ? "Half" : v}</button>`,
+                ).join("");
+                const y = a.getFullYear(),
+                    m = a.getMonth(),
+                    md = { month: "short", day: "numeric" };
+                $("title").textContent = {
+                    Day: fmt(a, { weekday: "long", ...md }),
+                    Week: fmt(a, md) + " – " + fmt(b, md),
+                    Month: fmt(a, { month: "long", year: "numeric" }),
+                    Quarter: "Q" + (m / 3 + 1) + " " + y,
+                    Semester: (m ? "2nd" : "1st") + " half " + y,
+                    Year: String(y),
+                }[view];
+                $("note").textContent =
+                    key(a) < START
+                        ? key(b) < START
+                            ? "Warm-up period. The plan starts on 4 January."
+                            : "Counted from 4 January."
+                        : "";
+                const left = until(START);
+                $("cd").hidden = left <= 0;
+                $("cd").textContent =
+                    `Plan starts in ${left} day${left === 1 ? "" : "s"}`;
+                tween("streak", cur);
+                tween("count", s.n);
+                tween("best", sm.best);
+                tween("pct", s.pct, "%");
+                const per =
+                    view === "Day"
+                        ? key(sel) === key(today())
+                            ? "today"
+                            : "that day"
+                        : "this " +
+                          (view === "Semester" ? "half" : view.toLowerCase());
+                $("countL").textContent = "sessions " + per;
+                $("pctL").textContent = per;
+                const h0 = key(home());
+                $("jump").hidden = h0 >= key(a) && h0 <= key(b);
+                $("ring").style.setProperty("--p", s.pct);
+                $("who").textContent = NAME;
+                $("level").textContent = "Level " + sm.lv;
+                $("rank").textContent =
+                    RANKS[
+                        Math.min(RANKS.length - 1, Math.floor((sm.lv - 1) / 3))
+                    ];
+                $("xpn").textContent =
+                    sm.total - sm.lo + " / " + (sm.hi - sm.lo) + " XP";
+                $("xpbar").style.width =
+                    ((sm.total - sm.lo) / (sm.hi - sm.lo)) * 100 + "%";
+                $("xpt").textContent =
+                    sm.hi - sm.total + " to level " + (sm.lv + 1);
+                $("pages").innerHTML = PAGES.map(
+                    (v) =>
+                        `<button id="p-${v}" data-page="${v}" aria-pressed="${v === page}">${v}</button>`,
+                ).join("");
+                $("main").dataset.page = page;
+                $("tabs").hidden = page !== "Progress";
+                $("nav").hidden = $("note").hidden =
+                    page === "Character" || page === "Routine";
+                $("miles").hidden = page !== "Missions";
+                $("view").innerHTML =
+                    page === "Character"
+                        ? charHTML(sm)
+                        : page === "Routine"
+                          ? routineHTML()
+                          : viewHTML(a, b);
+                $("goals").hidden = page !== "Progress";
+                $("goals").innerHTML = goalsHTML(a, b, s);
+                const mdone = done("milestones");
+                $("miles").innerHTML =
+                    `<h2>Milestones · ${sm.miles} of ${MILES.length}</h2>` +
+                    MILES.map(([id, l, due]) => {
+                        const n = due && !mdone[id] ? until(due) : null;
+                        return task(
+                            "m-" + id,
+                            l,
+                            "",
+                            n == null
+                                ? ""
+                                : n < 0
+                                  ? `${-n} days late`
+                                  : n === 0
+                                    ? "Due today"
+                                    : `${n} days left`,
+                            "#9d8cff",
+                            mdone[id],
+                            mdone[id] ? 1 : 0,
+                            "milestones",
+                            id,
+                            ready ? "" : "disabled",
+                        );
+                    }).join("");
+                const moved = [...document.querySelectorAll(".val")].filter(
+                    (c) =>
+                        prev[c.id] && prev[c.id] !== c.style.strokeDashoffset,
+                );
+                if (moved.length && !calm()) {
+                    const to = moved.map((c) => c.style.strokeDashoffset);
+                    moved.forEach(
+                        (c) => (c.style.strokeDashoffset = prev[c.id]),
+                    );
+                    document.body.getBoundingClientRect();
+                    moved.forEach((c, i) => (c.style.strokeDashoffset = to[i]));
+                }
+                if (f) {
+                    const e = $(f);
+                    e?.focus({ preventScroll: true });
+                    if (e?.setSelectionRange && s0 != null)
+                        try {
+                            e.setSelectionRange(s0, s1);
+                        } catch {}
+                }
+                rbar();
+                if (anim && !calm()) {
+                    const mn = $("main");
+                    delete mn.dataset.anim;
+                    void mn.offsetWidth;
+                    mn.dataset.anim = anim;
+                    clearTimeout(animT);
+                    animT = setTimeout(() => delete mn.dataset.anim, 900);
+                }
+            }
+            function move(n) {
+                const y = sel.getFullYear(),
+                    m = sel.getMonth();
+                if (view === "Day") sel = add(sel, n);
+                else if (view === "Week") sel = add(sel, 7 * n);
+                else {
+                    const len = { Month: 1, Quarter: 3, Semester: 6, Year: 12 }[
+                        view
+                    ];
+                    sel = D(y, m - (m % len) + n * len, 1);
+                }
+                render(n > 0 ? "r" : "l");
+            }
+            $("prev").onclick = () => move(-1);
+            $("next").onclick = () => move(1);
+            $("jump").onclick = () => {
+                sel = home();
+                render("f");
+            };
+            document.addEventListener("click", (e) => {
+                const t = e.target.closest("button");
+                if (!t || t.disabled) return;
+                const x = t.dataset;
+                if (x.rday) {
+                    const [h, i] = x.rday.split(":"),
+                        d = draft[h].days,
+                        n = +i;
+                    draft[h].days = d.includes(n)
+                        ? d.filter((v) => v !== n)
+                        : [...d, n].sort();
+                    render();
+                } else if (x.rdel) {
+                    delete draft[x.rdel];
+                    render();
+                } else if (x.radd) {
+                    const id = "x" + Date.now().toString(36);
+                    draft[id] = {
+                        name: "New habit",
+                        time: "",
+                        short: "",
+                        color: PALETTE[
+                            Object.keys(draft).length % PALETTE.length
+                        ],
+                        skill: "",
+                        icon: "⭐",
+                        days: [],
+                        from: "",
+                        to: "",
+                    };
+                    render();
+                    $("rname-" + id)?.focus();
+                    $("rname-" + id)?.select();
+                } else if (x.rreset) {
+                    draft = clone(current());
+                    render();
+                } else if (x.rsave) saveRoutine();
+                else if (x.page) {
+                    page = x.page;
+                    view = page === "Progress" ? pview : "Day";
+                    sel = home();
+                    render("f");
+                } else if (x.view) {
+                    view = pview = x.view;
+                    sel = home();
+                    render("f");
+                } else if (x.day) {
+                    const [y, m, d] = x.day.split("-");
+                    sel = D(+y, m - 1, +d);
+                    view = "Day";
+                    page = "Missions";
+                    render("f");
+                } else if (x.h) flip(x.k, x.h);
+            });
+            document.addEventListener("input", (e) => {
+                const t = e.target;
+                if (t.id === "dnote") noteInput(t.dataset.k, t.value);
+                else if (t.dataset.rf && draft?.[t.dataset.rh]) {
+                    draft[t.dataset.rh][t.dataset.rf] = t.value;
+                    if (t.dataset.rf === "color")
+                        t.closest(".rcard").style.setProperty("--c", t.value);
+                    rbar();
+                }
+            });
+            addEventListener("pagehide", flush);
+            document.addEventListener("visibilitychange", () => {
+                if (document.hidden) flush();
+            });
+            addEventListener("keydown", (e) => {
+                if (
+                    e.target.closest?.("textarea,input") ||
+                    e.altKey ||
+                    e.ctrlKey ||
+                    e.metaKey ||
+                    $("nav").hidden
+                )
+                    return;
+                if (e.key === "ArrowLeft") move(-1);
+                else if (e.key === "ArrowRight") move(1);
+            });
+            let tx = null,
+                ty = 0;
+            $("view").addEventListener(
+                "touchstart",
+                (e) => {
+                    tx = e.touches[0].clientX;
+                    ty = e.touches[0].clientY;
+                },
+                { passive: true },
+            );
+            $("view").addEventListener("touchend", (e) => {
+                if (tx == null || $("nav").hidden) return;
+                const dx = e.changedTouches[0].clientX - tx,
+                    dy = e.changedTouches[0].clientY - ty;
+                tx = null;
+                if (Math.abs(dx) > 60 && Math.abs(dy) < 40)
+                    move(dx < 0 ? 1 : -1);
+            });
+            function unsaved(msg) {
+                if (ready) return;
+                ready = true;
+                $("status").textContent = msg;
+                render("f");
+            }
+            render();
+            (async () => {
+                if (!window.claude) {
+                    let ok = true;
+                    try {
+                        data =
+                            JSON.parse(localStorage.getItem("tracker2027")) ||
+                            {};
+                    } catch {
+                        ok = false;
+                    }
+                    col = {
+                        doc: () => ({
+                            set: async () =>
+                                localStorage.setItem(
+                                    "tracker2027",
+                                    JSON.stringify(data),
+                                ),
+                        }),
+                    };
+                    ready = true;
+                    $("status").textContent = ok
+                        ? "Saved in this browser"
+                        : "This browser cannot save your progress.";
+                    render("f");
+                    return;
+                }
+                const db = await window.claude?.use("db"),
+                    user = await window.claude?.use("user"),
+                    id = user && (await user.id());
+                if (!db || !id) {
+                    unsaved("Saving is unavailable here.");
+                    return;
+                }
+                const c = db.collection("data/users/" + id);
+                setTimeout(() => {
+                    if (!ready)
+                        $("status").textContent =
+                            "Still loading. Check your connection.";
+                }, 10000);
+                c.onSnapshot(
+                    (s) => {
+                        if (s.metadata?.fromCache && !s.docs.length) return;
+                        col = c;
+                        const n = {};
+                        s.docs.forEach((x) => (n[x.id] = x.data()));
+                        if (editing && data[editing])
+                            n[editing] = {
+                                ...n[editing],
+                                note: data[editing].note,
+                            };
+                        const first = !ready;
+                        data = n;
+                        ready = true;
+                        $("status").textContent = "Saves automatically";
+                        render(first ? "f" : undefined);
+                    },
+                    () => {
+                        $("status").textContent =
+                            "Could not load. Reopen the page.";
+                    },
+                );
+            })().catch(() => unsaved("Saving is unavailable here."));
+        </script>
+    </body>
+</html>
