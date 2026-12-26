@@ -1405,7 +1405,7 @@ $('#standings').addEventListener('click', e => {
 const models = {};   // last model built per tournament (for the menu cards)
 /* Finals: Ida champion vs Vuelta champion. Winner/score from the sheet's "Podio definitivo". */
 TOURNAMENTS.push(
-  { id: 'ps5-final',  name: 'PS5 Final',  sub: 'Final', game: 'ps5',  type: 'final', ida: 'ps5-ida',  vuelta: 'ps5-vuelta', closed: true },
+  { id: 'ps5-final',  name: 'PS5 Final',  sub: 'Final', game: 'ps5',  type: 'final', ida: 'ps5-ida',  vuelta: 'ps5-vuelta', closed: true, result: { winner: 'Wilder' } },
   { id: 'ps3-final',  name: 'PS3 Final',  sub: 'Final', game: 'ps3',  type: 'final', ida: 'ps3-ida',  vuelta: 'ps3-vuelta', closed: true, result: { winner: 'Johnson', score: '2-0' } },
   { id: 'ps2-final',  name: 'PS2 Final',  sub: 'Final', game: 'ps2',  type: 'final', ida: 'ps2-ida',  vuelta: 'ps2-vuelta', closed: true, result: { winner: 'Holyfield', score: '2-0' } },
   { id: 'sega-final', name: 'SEGA Final', sub: 'Final', game: 'sega', type: 'final', ida: 'sega-ida', vuelta: 'sega-vuelta', closed: true, result: { winner: 'Marciano', score: '2-1' } },
